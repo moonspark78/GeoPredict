@@ -1,0 +1,13 @@
+pays,methode,MAE,RMSE
+Allemagne,semaine,279.33,330.97
+Allemagne,prevision,228.29,280.42
+Espagne,semaine,85.14,106.07
+Espagne,prevision,79.66,95.68
+France,semaine,233.43,295.64
+France,prevision,181.68,239.39
+Italie,semaine,109.10,147.30
+Italie,prevision,124.97,144.15
+Royaume-Uni,semaine,336.38,414.93
+Royaume-Uni,prevision,253.52,326.44
+Ensemble,semaine,208.68,283.57
+Ensemble,prevision,173.62,233.43
