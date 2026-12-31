@@ -1,0 +1,50 @@
+<!doctype html><html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoPredict · Suivi des prévisions</title>
+<style>
+body{background:#f2f5f7;color:#132e46;font:16px/1.5 system-ui;margin:4% auto;width:92%;max-width:1080px}
+header,section{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small{font-weight:750;color:#006e65;letter-spacing:2px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0;letter-spacing:-1px}
+article,main,select{background:white;border:1px solid #dfe6eb;border-radius:14px;padding:18px}
+select{font:inherit;color:inherit}article{flex:1;min-width:170px}b{display:block;font-size:30px}
+main{margin:18px 0}p,article{color:#486075}b{color:#12354c}#verdict{font-weight:650;color:#006e65}
+</style>
+<script>__PLOT__</script>
+<header><div><small>GEOPREDICT   /   04–24 MARS 2024</small>
+<h1>Prévoir le volume d’événements</h1></div>
+<label>Pays <select id="pays"></select></label></header>
+<p>Chaque jour, on estime combien d’événements GDELT enregistrera le lendemain. Ces chiffres reflètent la couverture médiatique.</p>
+<section><article>Volume moyen par jour<b id="vol"></b></article>
+<article>Erreur moyenne du modèle<b id="err"></b></article>
+<article>Erreur de la référence<b id="base"></b></article></section>
+<main><div id="verdict"></div><div id="courbe"></div>
+<p>La référence reprend le chiffre observé sept jours plus tôt. Survolez une date pour comparer les trois valeurs.</p></main>
+<p id="pic"></p>
+<footer>Source · GDELT Events 1.0 · Test historique sur 21 jours · Erreurs en nombre d’événements, en valeur absolue.</footer>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id), choix=el('pays')
+for(const nom of new Set(data.map(r=>r.pays))) choix.add(new Option(nom,nom))
+choix.value='France'
+function afficher(){
+ const d=data.filter(r=>r.pays===choix.value)
+ const moyenne=f=>d.reduce((s,r)=>s+f(r),0)/d.length
+ const ecart=r=>Math.abs(r.volume-r.prevision)
+ const a=moyenne(ecart), b=moyenne(r=>Math.abs(r.volume-r.semaine))
+ const fmt=x=>x.toLocaleString('fr-FR',{maximumFractionDigits:1})
+ el('vol').textContent=fmt(moyenne(r=>r.volume))
+ el('err').textContent=fmt(a)
+ el('base').textContent=fmt(b)
+ el('verdict').textContent='Avec le modèle, l’erreur moyenne '+(a<b?'baisse':'augmente')+' de '+fmt(Math.abs(100*(1-a/b)))+' % par rapport à la référence.'
+ const pic=d.reduce((x,y)=>ecart(x)>ecart(y)?x:y)
+ el('pic').textContent='Plus grand écart le '+pic.date.slice(8)+' mars · '+fmt(Math.round(pic.prevision))+' événements prévus pour '+fmt(pic.volume)+' observés.'
+ const series=[['volume','Observé','#173556'],['prevision','Prévision','#008578'],['semaine','Référence','#bb651e']]
+ Plotly.react('courbe',series.map(([k,name,color],i)=>({name,x:d.map(r=>r.date),y:d.map(r=>r[k]),
+ mode:i===2?'lines':'lines+markers',line:{color,width:i===2?2:3,dash:i===2?'dot':'solid'},hovertemplate:'%{y:.0f}'})),
+ {height:390,hovermode:'x unified',margin:{t:20,l:48,r:16,b:40},legend:{orientation:'h',y:-.16},
+ xaxis:{tickformat:'%d/%m'},yaxis:{rangemode:'tozero',gridcolor:'#e4ebef'},font:{family:'system-ui'}},
+ {responsive:true,displayModeBar:false})
+}
+choix.onchange=afficher
+afficher()
+</script></html>
